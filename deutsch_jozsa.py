@@ -40,14 +40,15 @@ def balanced_table(n):
 
 # Builds the circuit; qubits 0..n-1 are x, qubit n is y
 def build_circuit(gate, n):
-    qc = QuantumCircuit(n + 1, n)
+    total = gate.num_qubits
+    qc = QuantumCircuit(total, n)
 
     # Prepare y in |->, which makes phase kickback work
     qc.x(n)
     # H on everything: x now holds all inputs at once, y becomes |->
     qc.h(range(n + 1))
     # The single query: f(x) appears as a sign (-1)^f(x) on each |x>
-    qc.append(gate, range(n + 1))
+    qc.append(gate, range(total))
     # H on x again: the signs interfere and become a readable bit string
     qc.h(range(n))
     # Read the x qubits only
@@ -83,3 +84,4 @@ if __name__ == "__main__":
     print(build_circuit(gate, n).draw())
     print("answer:", deutsch_jozsa(gate, n))
     print("hidden table:", table)
+
